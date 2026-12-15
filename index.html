@@ -219,6 +219,7 @@ CATS.forEach(function(cat){
 
 var activeCat = '全部';
 var pills = document.getElementById('pills');
+var pillCounts = {};
 ['全部'].concat(CATS.map(function(c){return c.name;})).forEach(function(name){
   var n = name === '全部' ? CARDS.length : CARDS.filter(function(c){return c.cat===name;}).length;
   var b = document.createElement('button');
@@ -226,6 +227,7 @@ var pills = document.getElementById('pills');
   b.className = 'pill';
   b.setAttribute('aria-pressed', name === '全部' ? 'true' : 'false');
   b.innerHTML = name + '<span class="n">' + n + '</span>';
+  pillCounts[name] = b.querySelector('.n');
   b.addEventListener('click', function(){
     activeCat = name;
     pills.querySelectorAll('.pill').forEach(function(p){ p.setAttribute('aria-pressed','false'); });
@@ -241,18 +243,25 @@ q.addEventListener('input', apply);
 function apply(){
   var kw = q.value.trim().toLowerCase();
   var anyVisible = false;
+  var totalMatches = 0;
   CATS.forEach(function(cat){
     var sec = sections[cat.name];
     var visibleInSec = 0;
+    var matchesInSec = 0;
     sec.querySelectorAll('.card').forEach(function(card){
-      var show = (activeCat === '全部' || activeCat === cat.name) &&
-                 (!kw || card.dataset.search.indexOf(kw) !== -1);
+      var matches = !kw || card.dataset.search.indexOf(kw) !== -1;
+      if (matches) matchesInSec++;
+      var show = (activeCat === '全部' || activeCat === cat.name) && matches;
       card.hidden = !show;
       if (show) visibleInSec++;
     });
+    totalMatches += matchesInSec;
+    pillCounts[cat.name].textContent = matchesInSec;
+    sec.querySelector('.count').textContent = visibleInSec + ' 個網站';
     sec.hidden = visibleInSec === 0;
     if (visibleInSec > 0) anyVisible = true;
   });
+  pillCounts['全部'].textContent = totalMatches;
   document.getElementById('empty').classList.toggle('show', !anyVisible);
 }
 </script>
