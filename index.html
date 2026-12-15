@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Chen 的數位首頁（公開版）</title>
+<style>
+  :root{
+    --bg:#FFF7E8; --surface:#FFFFFF; --surface2:#FFF1D6;
+    --text:#14264A; --muted:#42557A; --border:#F0DDB4;
+    --accent:#E8590C; --shadow:0 10px 24px rgba(20,38,74,.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101A30; --surface:#1B2947; --surface2:#24365C;
+      --text:#F4F7FF; --muted:#B9C6E4; --border:#33497A;
+      --accent:#FFB020; --shadow:0 10px 24px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+  header.hero{
+    border-radius:28px;padding:28px 24px;color:#FFF8E7;
+    background:linear-gradient(120deg,#1D4ED8 0%,#7C3AED 45%,#DB2777 75%,#F97316 100%);
+    box-shadow:var(--shadow);
+  }
+  .hero .school{font-size:15px;font-weight:800;letter-spacing:.14em;opacity:.92}
+  .hero h1{margin:6px 0 8px;font-size:clamp(32px,6vw,52px);font-weight:900;line-height:1.15;color:#FFF3C4}
+  .hero p{margin:0;font-size:16px;font-weight:700;line-height:1.6}
+  .controls{position:sticky;top:0;z-index:30;background:var(--bg);padding:16px 0 10px}
+  .search{display:flex;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--border);border-radius:999px;padding:6px 18px;box-shadow:var(--shadow)}
+  .search svg{flex:none;color:var(--muted)}
+  .search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:17px;font-weight:700;min-height:40px}
+  .search input::placeholder{color:var(--muted)}
+  .pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .pill{
+    border:2px solid var(--border);background:var(--surface);color:var(--text);
+    border-radius:999px;padding:9px 18px;font:inherit;font-size:16px;font-weight:900;
+    cursor:pointer;min-height:44px;
+  }
+  .pill .n{font-size:13px;font-weight:800;color:var(--muted);margin-left:6px}
+  .pill[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .pill[aria-pressed="true"] .n{color:inherit;opacity:.75}
+  section{margin-top:30px}
+  section[hidden]{display:none}
+  h2.cat{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:900;margin:0 0 16px}
+  h2.cat .dot{width:16px;height:16px;border-radius:5px;flex:none}
+  h2.cat .count{font-size:14px;font-weight:800;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  @media (min-width:720px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media (min-width:1024px){.grid{grid-template-columns:repeat(4,1fr)}}
+  .card{
+    position:relative;background:var(--surface);border:2px solid var(--border);
+    border-radius:24px;padding:18px 16px 16px;box-shadow:var(--shadow);
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .card[hidden]{display:none}
+  .card .open{position:absolute;inset:0;z-index:1;border-radius:24px}
+  .card .open:focus-visible{outline:4px solid var(--accent);outline-offset:2px}
+  .tile{
+    position:relative;height:104px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff;
+    background:linear-gradient(135deg,var(--c1),var(--c2));
+  }
+  .tile svg{width:56px;height:56px}
+  .tile .badge{
+    position:absolute;top:10px;right:10px;background:rgba(255,255,255,.92);color:#14264A;
+    font-size:13px;font-weight:900;border-radius:999px;padding:3px 10px;
+  }
+  .card h3{margin:2px 0 0;font-size:19px;font-weight:900;line-height:1.35}
+  .card .desc{margin:0;font-size:14.5px;font-weight:700;color:var(--muted);line-height:1.55}
+  .card .tag{align-self:flex-start;background:var(--surface2);color:var(--text);font-size:12.5px;font-weight:900;border-radius:999px;padding:4px 11px}
+  .backup{
+    position:relative;z-index:2;align-self:flex-start;display:inline-flex;align-items:center;min-height:36px;
+    background:var(--surface2);color:var(--text);border-radius:999px;padding:6px 14px;
+    font-size:13.5px;font-weight:900;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;
+  }
+  .empty{display:none;text-align:center;padding:56px 16px;font-size:18px;font-weight:800;color:var(--muted)}
+  .empty.show{display:block}
+  footer{margin-top:44px;text-align:center}
+  footer .designer{
+    display:inline-block;padding:10px 22px;border-radius:999px;color:#fff;font-weight:900;font-size:15px;
+    background:linear-gradient(90deg,#2563EB,#7C3AED,#DB2777,#F97316);
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .card{transition:transform .15s ease}
+    .card:hover{transform:translateY(-3px)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="school">霧峰區五福國小</div>
+    <h1>Chen 的數位首頁</h1>
+    <p>校務、英語練習、學生學習與個人投資，15 個網站一頁開啟。</p>
+  </header>
+
+  <div class="controls">
+    <label class="search">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="q" type="search" placeholder="搜尋網站名稱…" aria-label="搜尋網站名稱">
+    </label>
+    <div class="pills" id="pills" role="group" aria-label="分類篩選"></div>
+  </div>
+
+  <main id="main"></main>
+  <p class="empty" id="empty">找不到符合的網站，換個關鍵字試試。</p>
+
+  <footer><span class="designer">設計者：CHEN FreeBSD</span></footer>
+</div>
+
+<script>
+var ICONS = {
+  calendar:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  calculator:'<rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+  megaphone:'<path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  medal:'<circle cx="12" cy="15" r="6"/><path d="M8.5 10 5 2h5l2 5 2-5h5l-3.5 8"/><path d="m12 12.5.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 14.6l2-.3z"/>',
+  bike:'<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M5.5 17.5 9 9h6l3.5 8.5M9 9 7.5 5H5M15 9l-1.5-4h-2"/>',
+  clipboard:'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 12l2 2 4-4"/>',
+  star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/>',
+  chart:'<path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-7"/>',
+  monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M6 13l3-4 3 2 4-5"/>'
+};
+function icon(name){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[name]+'</svg>';
+}
+
+var CATS = [
+  {name:'校務行政', color:'#2563EB'},
+  {name:'英語練習', color:'#DB2777'},
+  {name:'學生學習', color:'#F97316'},
+  {name:'個人投資', color:'#0F766E'}
+];
+
+var CARDS = [
+  {title:'五福國小116學年度校務行事曆登錄', desc:'116學年度校務行事登錄與查看', cat:'校務行政',
+   url:'https://freebsd-ch.github.io/116wufu-calendar/',
+   backupUrl:'https://sites.google.com/st.tc.edu.tw/116wufu-calendar', backupLabel:'Google Sites 備用版',
+   icon:'calendar', c1:'#2563EB', c2:'#06B6D4', badge:'116'},
+  {title:'課照薪資計算系統', desc:'僅限個人使用', cat:'校務行政',
+   url:'https://sites.google.com/st.tc.edu.tw/wufu-salary720/',
+   icon:'calculator', c1:'#0F766E', c2:'#22C55E', badge:'薪資'},
+  {title:'寒假課照錄取名單公告', desc:'2027寒假課照錄取名單查詢', cat:'校務行政',
+   url:'https://muse.ai/s/wu-fu-guo-xiao-2027han-jia-ke-6cb2d403-hxc76gxgxmvh8xx/woHxgwMt3UyfjEem2u8DZvsh2rGvZsxBg6whAfj7Dpw',
+   icon:'megaphone', c1:'#EA580C', c2:'#F59E0B', badge:'公告'},
+  {title:'一年級英語手冊練習app', desc:'聽單字與句子發音，跟著練習', cat:'英語練習',
+   url:'https://freebsd-ch.github.io/wufu-english-practice-grade1/',
+   icon:'book', c1:'#D97706', c2:'#FB923C', badge:'1'},
+  {title:'二年級英語手冊練習app', desc:'聽單字與句子發音，跟著練習', cat:'英語練習',
+   url:'https://freebsd-ch.github.io/wufu-english-practice-grade2/',
+   icon:'book', c1:'#2E9E5B', c2:'#35C48D', badge:'2'},
+  {title:'三年級英語手冊練習app', desc:'聽單字與句子發音，跟著練習', cat:'英語練習',
+   url:'https://freebsd-ch.github.io/wufu-english-practice-grade3/',
+   icon:'book', c1:'#1D9BF0', c2:'#22B8CF', badge:'3'},
+  {title:'四年級英語手冊練習app', desc:'聽單字與句子發音，跟著練習', cat:'英語練習',
+   url:'https://freebsd-ch.github.io/wufu-english-practice-grade4/',
+   icon:'book', c1:'#7C3AED', c2:'#C026D3', badge:'4'},
+  {title:'五年級英語手冊練習app', desc:'聽單字與句子發音，跟著練習', cat:'英語練習',
+   url:'https://freebsd-ch.github.io/wufu-english-practice-grade5/',
+   icon:'book', c1:'#0077B6', c2:'#00A896', badge:'5'},
+  {title:'六年級英語手冊練習app', desc:'聽單字與句子發音，跟著練習', cat:'英語練習',
+   url:'https://freebsd-ch.github.io/wufu-english-practice/',
+   icon:'book', c1:'#DB2777', c2:'#F97316', badge:'6'},
+  {title:'品格榮譽榜', desc:'查看各級徽章、名單與名人堂', cat:'學生學習',
+   url:'https://sites.google.com/st.tc.edu.tw/wufu-honor',
+   icon:'medal', c1:'#B45309', c2:'#F59E0B', badge:'榮譽'},
+  {title:'自行車筆試練習網站', desc:'隨機抽題練習，立即看答對或答錯', cat:'學生學習',
+   url:'https://freebsd-ch.github.io/wufu-bike-practice/',
+   icon:'bike', c1:'#0891B2', c2:'#22C55E', badge:'練習'},
+  {title:'自行車正式筆試測驗網站', desc:'正式測驗使用，成績會記錄保存', cat:'學生學習',
+   url:'https://sites.google.com/st.tc.edu.tw/2026wufu-bike-test',
+   icon:'clipboard', c1:'#DC2626', c2:'#F97316', badge:'正式'},
+  {title:'科任上課加分系統', desc:'科任課堂加分與互動', cat:'學生學習',
+   url:'https://sites.google.com/st.tc.edu.tw/class-wufu',
+   icon:'star', c1:'#7C3AED', c2:'#EC4899', badge:'加分'},
+  {title:'台股ETF介紹', desc:'瀏覽ETF分類、自選與配息資料（在 Muse 中開啟）', cat:'個人投資',
+   url:'https://muse.ai/',
+   icon:'chart', c1:'#0F766E', c2:'#0EA5E9', badge:'ETF'},
+  {title:'看盤APP', desc:'持股股價、K線與技術指標（在 Muse 中開啟）', cat:'個人投資',
+   url:'https://muse.ai/',
+   icon:'monitor', c1:'#1E3A8A', c2:'#DC2626', badge:'看盤'}
+];
+
+var main = document.getElementById('main');
+var sections = {};
+CATS.forEach(function(cat){
+  var sec = document.createElement('section');
+  sec.dataset.cat = cat.name;
+  var cards = CARDS.filter(function(c){ return c.cat === cat.name; });
+  sec.innerHTML = '<h2 class="cat"><span class="dot" style="background:'+cat.color+'"></span>'+cat.name+
+    '<span class="count">'+cards.length+' 個網站</span></h2><div class="grid"></div>';
+  var grid = sec.querySelector('.grid');
+  cards.forEach(function(c){
+    var el = document.createElement('article');
+    el.className = 'card';
+    el.dataset.search = (c.title + ' ' + c.desc + ' ' + c.cat).toLowerCase();
+    var html = '<a class="open" href="'+c.url+'" target="_blank" rel="noreferrer" aria-label="開啟'+c.title+'"></a>'+
+      '<div class="tile" style="--c1:'+c.c1+';--c2:'+c.c2+'">'+icon(c.icon)+
+      '<span class="badge">'+c.badge+'</span></div>'+
+      '<h3>'+c.title+'</h3><p class="desc">'+c.desc+'</p>'+
+      '<span class="tag">'+c.cat+'</span>';
+    if (c.backupUrl){
+      html += '<a class="backup" href="'+c.backupUrl+'" target="_blank" rel="noreferrer">'+c.backupLabel+'</a>';
+    }
+    el.innerHTML = html;
+    grid.appendChild(el);
+  });
+  main.appendChild(sec);
+  sections[cat.name] = sec;
+});
+
+var activeCat = '全部';
+var pills = document.getElementById('pills');
+['全部'].concat(CATS.map(function(c){return c.name;})).forEach(function(name){
+  var n = name === '全部' ? CARDS.length : CARDS.filter(function(c){return c.cat===name;}).length;
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'pill';
+  b.setAttribute('aria-pressed', name === '全部' ? 'true' : 'false');
+  b.innerHTML = name + '<span class="n">' + n + '</span>';
+  b.addEventListener('click', function(){
+    activeCat = name;
+    pills.querySelectorAll('.pill').forEach(function(p){ p.setAttribute('aria-pressed','false'); });
+    b.setAttribute('aria-pressed','true');
+    apply();
+  });
+  pills.appendChild(b);
+});
+
+var q = document.getElementById('q');
+q.addEventListener('input', apply);
+
+function apply(){
+  var kw = q.value.trim().toLowerCase();
+  var anyVisible = false;
+  CATS.forEach(function(cat){
+    var sec = sections[cat.name];
+    var visibleInSec = 0;
+    sec.querySelectorAll('.card').forEach(function(card){
+      var show = (activeCat === '全部' || activeCat === cat.name) &&
+                 (!kw || card.dataset.search.indexOf(kw) !== -1);
+      card.hidden = !show;
+      if (show) visibleInSec++;
+    });
+    sec.hidden = visibleInSec === 0;
+    if (visibleInSec > 0) anyVisible = true;
+  });
+  document.getElementById('empty').classList.toggle('show', !anyVisible);
+}
+</script>
+</body>
+</html>
