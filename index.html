@@ -72,6 +72,7 @@
     display:flex;flex-direction:column;gap:clamp(4px,.85vmin,10px);overflow:hidden;
   }
   .card .open{position:absolute;inset:0;z-index:1;border-radius:inherit}
+  button.open{border:0;background:transparent;cursor:pointer;padding:0;font:inherit}
   .card .open:focus-visible{outline:4px solid var(--accent);outline-offset:-4px}
   .tile{
     position:relative;flex:1 1 auto;min-height:24px;border-radius:clamp(10px,1.6vmin,18px);
@@ -107,6 +108,49 @@
     text-align:center;padding:16px;font-size:18px;font-weight:800;color:var(--muted);
   }
   .empty.show{display:flex}
+  .tile.group{
+    background:linear-gradient(120deg,#D97706 0%,#2E9E5B 22%,#1D9BF0 44%,#7C3AED 66%,#0077B6 84%,#DB2777 100%);
+  }
+  .grade-dots{
+    position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:5px;
+  }
+  .grade-dots span{
+    width:clamp(15px,6cqw,24px);height:clamp(15px,6cqw,24px);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.94);color:#14264A;
+    font-size:clamp(9px,3.8cqw,13px);font-weight:900;line-height:1;
+  }
+  .english-view{
+    position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--text);
+    display:none;flex-direction:column;
+    padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px))
+            max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+    --gap:clamp(8px,1.25vmin,16px);
+  }
+  @media (min-width:720px){.english-view{padding-left:20px;padding-right:20px}}
+  .english-view.show{display:flex}
+  .english-bar{
+    flex:none;display:flex;align-items:center;gap:14px;padding:2px 2px 12px;
+  }
+  .back-btn{
+    flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;
+    border:2px solid var(--border);background:var(--surface);color:var(--text);
+    border-radius:999px;padding:8px 16px;font:inherit;font-size:16px;font-weight:900;cursor:pointer;
+    box-shadow:var(--shadow);
+  }
+  .back-btn:focus-visible{outline:4px solid var(--accent);outline-offset:2px}
+  .english-title{min-width:0}
+  .english-title h2{
+    margin:0;font-size:clamp(24px,4.4vmin,40px);font-weight:900;line-height:1.12;color:var(--text);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .english-title p{margin:2px 0 0;font-size:clamp(12.5px,1.7vmin,15.5px);font-weight:700;color:var(--muted)}
+  .english-grid{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:var(--gap)}
+  .english-grid .card{max-width:none;max-height:none}
+  @media (max-width:640px){
+    .english-title p{display:none}
+    .back-btn{min-height:40px;padding:6px 13px;font-size:15px}
+  }
   @container (max-height:158px){
     .card .desc{display:none}
   }
@@ -166,6 +210,17 @@
   </main>
 </div>
 
+<section class="english-view" id="englishView" aria-label="英語手冊練習app" aria-hidden="true">
+  <div class="english-bar">
+    <button class="back-btn" id="englishBack" type="button">← 返回</button>
+    <div class="english-title">
+      <h2>英語手冊練習app</h2>
+      <p>一至六年級，點選年級開始練習</p>
+    </div>
+  </div>
+  <div class="english-grid" id="englishGrid" aria-label="一至六年級英語練習"></div>
+</section>
+
 <script>
 var ICONS = {
   calendar:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',
@@ -190,7 +245,7 @@ var CATS = [
   {name:'個人投資', color:'#0F766E'}
 ];
 
-var CARDS = [
+var ALL_CARDS = [
   {title:'五福國小116學年度校務行事曆登錄', desc:'116學年度校務行事登錄與查看', cat:'校務行政',
    url:'https://freebsd-ch.github.io/116wufu-calendar/',
    backupUrl:'https://sites.google.com/st.tc.edu.tw/116wufu-calendar', backupLabel:'Google Sites 備用版',
@@ -242,20 +297,35 @@ var CARDS = [
    icon:'monitor', c1:'#1E3A8A', c2:'#DC2626', badge:'看盤'}
 ];
 
+var ENGLISH_CARDS = ALL_CARDS.filter(function(c){ return c.cat === '英語練習'; });
+var CARDS = ALL_CARDS.filter(function(c){ return c.cat !== '英語練習'; });
+CARDS.splice(4, 0, {
+  title:'英語手冊練習app', desc:'一至六年級，點開選擇年級', cat:'英語練習',
+  group:'english', searchText:ENGLISH_CARDS.map(function(c){ return c.title; }).join(' '),
+  icon:'book', c1:'#DB2777', c2:'#F97316', badge:'6個app'
+});
+
 var main = document.getElementById('main');
 var grid = document.getElementById('grid');
 var catColors = {};
 CATS.forEach(function(cat){ catColors[cat.name] = cat.color; });
 
-var cardEls = CARDS.map(function(c){
+function createCard(c){
   var el = document.createElement('article');
   el.className = 'card';
   el.dataset.cat = c.cat;
-  el.dataset.search = (c.title + ' ' + c.desc + ' ' + c.cat).toLowerCase();
+  el.dataset.search = (c.title + ' ' + c.desc + ' ' + c.cat + ' ' + (c.searchText || '')).toLowerCase();
   el.style.setProperty('--cat', catColors[c.cat]);
-  var html = '<a class="open" href="'+c.url+'" target="_blank" rel="noreferrer" aria-label="開啟'+c.title+'"></a>'+
-    '<div class="tile" style="--c1:'+c.c1+';--c2:'+c.c2+'">'+icon(c.icon)+
-    '<span class="badge">'+c.badge+'</span></div>'+
+  var opener = c.group
+    ? '<button class="open" type="button" data-group="'+c.group+'" aria-label="開啟'+c.title+'，一至六年級"></button>'
+    : '<a class="open" href="'+c.url+'" target="_blank" rel="noreferrer" aria-label="開啟'+c.title+'"></a>';
+  var tileClass = c.group ? 'tile group' : 'tile';
+  var dots = c.group
+    ? '<div class="grade-dots" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>'
+    : '';
+  var html = opener +
+    '<div class="'+tileClass+'" style="--c1:'+c.c1+';--c2:'+c.c2+'">'+icon(c.icon)+
+    '<span class="badge">'+c.badge+'</span>'+dots+'</div>'+
     '<h3>'+c.title+'</h3><p class="desc">'+c.desc+'</p>'+
     '<div class="meta"><span class="tag">'+c.cat+'</span>';
   if (c.backupUrl){
@@ -264,7 +334,10 @@ var cardEls = CARDS.map(function(c){
   html += '</div>';
   el.innerHTML = html;
   return el;
-});
+}
+
+var cardEls = CARDS.map(createCard);
+var englishEls = ENGLISH_CARDS.map(createCard);
 
 var activeCat = '全部';
 var pills = document.getElementById('pills');
@@ -362,17 +435,96 @@ function apply(){
   layoutCards();
 }
 
+var englishView = document.getElementById('englishView');
+var englishGrid = document.getElementById('englishGrid');
+var englishBack = document.getElementById('englishBack');
+var englishOpenBtn = document.querySelector('[data-group="english"]');
+var englishPushed = false;
+var lastEnglishRows = 0;
+
+function layoutEnglish(){
+  if (!englishView.classList.contains('show')) return;
+  var width = englishGrid.clientWidth;
+  var height = englishGrid.clientHeight;
+  if (!width || !height) return;
+  var rows = width >= height ? 2 : 3;
+  if (rows === lastEnglishRows && englishGrid.children.length) return;
+  lastEnglishRows = rows;
+  englishGrid.innerHTML = '';
+  var perRow = Math.ceil(englishEls.length / rows);
+  for (var r = 0; r < rows; r++){
+    var row = document.createElement('div');
+    row.className = 'row';
+    englishEls.slice(r * perRow, (r + 1) * perRow).forEach(function(el){ row.appendChild(el); });
+    englishGrid.appendChild(row);
+  }
+}
+
+function openEnglish(push){
+  englishView.classList.add('show');
+  englishView.setAttribute('aria-hidden', 'false');
+  if (push && location.hash !== '#english'){
+    history.pushState({english:true}, '', '#english');
+    englishPushed = true;
+  }
+  requestAnimationFrame(function(){
+    layoutEnglish();
+    englishBack.focus();
+  });
+}
+
+function closeEnglish(fromPop){
+  if (!englishView.classList.contains('show')) return;
+  englishView.classList.remove('show');
+  englishView.setAttribute('aria-hidden', 'true');
+  englishPushed = false;
+  if (!fromPop && location.hash === '#english'){
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  if (englishOpenBtn) englishOpenBtn.focus();
+}
+
+if (englishOpenBtn){
+  englishOpenBtn.addEventListener('click', function(){ openEnglish(true); });
+}
+englishBack.addEventListener('click', function(){
+  if (englishPushed){
+    history.back();
+  } else {
+    closeEnglish(false);
+  }
+});
+window.addEventListener('popstate', function(){
+  if (location.hash === '#english'){
+    openEnglish(false);
+  } else {
+    closeEnglish(true);
+  }
+});
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && englishView.classList.contains('show')){
+    if (englishPushed) history.back(); else closeEnglish(false);
+  }
+});
+
 var resizeFrame = 0;
 function scheduleLayout(){
   cancelAnimationFrame(resizeFrame);
-  resizeFrame = requestAnimationFrame(layoutCards);
+  resizeFrame = requestAnimationFrame(function(){
+    layoutCards();
+    layoutEnglish();
+  });
 }
 window.addEventListener('resize', scheduleLayout);
 window.addEventListener('orientationchange', scheduleLayout);
 if ('ResizeObserver' in window){
   new ResizeObserver(scheduleLayout).observe(main);
+  new ResizeObserver(scheduleLayout).observe(englishGrid);
 }
 apply();
+if (location.hash === '#english'){
+  openEnglish(false);
+}
 </script>
 </body>
 </html>
