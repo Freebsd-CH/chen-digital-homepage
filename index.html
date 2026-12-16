@@ -20,84 +20,136 @@
     }
   }
   *{box-sizing:border-box}
+  html,body{height:100%}
   body{
-    margin:0; background:var(--bg); color:var(--text);
+    margin:0; background:var(--bg); color:var(--text); overflow:hidden;
     font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
-    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
-  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+  .wrap{
+    height:100vh;height:100dvh;width:100%;margin:0 auto;display:flex;flex-direction:column;
+    padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px))
+            max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+    --gap:clamp(8px,1.25vmin,16px);
+  }
+  @media (min-width:720px){.wrap{padding-left:20px;padding-right:20px}}
   header.hero{
-    border-radius:28px;padding:28px 24px;color:#FFF8E7;
+    flex:none;border-radius:22px;padding:12px 18px;color:#FFF8E7;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
     background:linear-gradient(120deg,#1D4ED8 0%,#7C3AED 45%,#DB2777 75%,#F97316 100%);
     box-shadow:var(--shadow);
   }
-  .hero h1{margin:0 0 8px;font-size:clamp(32px,6vw,52px);font-weight:900;line-height:1.15;color:#FFF3C4}
-  .hero p{margin:0;font-size:16px;font-weight:700;line-height:1.6}
-  .controls{position:sticky;top:0;z-index:30;background:var(--bg);padding:16px 0 10px}
-  .search{display:flex;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--border);border-radius:999px;padding:6px 18px;box-shadow:var(--shadow)}
+  .hero-text{min-width:0;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .hero h1{margin:0;font-size:clamp(26px,4.6vmin,42px);font-weight:900;line-height:1.12;color:#FFF3C4;white-space:nowrap}
+  .hero p{margin:0;font-size:clamp(12.5px,1.7vmin,15.5px);font-weight:700;line-height:1.4}
+  .designer{
+    flex:none;padding:7px 14px;border:2px solid rgba(255,255,255,.65);border-radius:999px;
+    color:#fff;font-weight:900;font-size:clamp(11px,1.5vmin,14px);white-space:nowrap;
+    background:rgba(20,38,74,.28);
+  }
+  .controls{flex:none;display:flex;align-items:center;gap:12px;padding:10px 0}
+  .search{flex:0 1 360px;min-width:168px;display:flex;align-items:center;gap:8px;background:var(--surface);border:2px solid var(--border);border-radius:999px;padding:3px 15px;box-shadow:var(--shadow)}
   .search svg{flex:none;color:var(--muted)}
-  .search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:17px;font-weight:700;min-height:40px}
+  .search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:16px;font-weight:700;min-height:36px}
   .search input::placeholder{color:var(--muted)}
-  .pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .pills{flex:1;min-width:0;display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+  .pills::-webkit-scrollbar{display:none}
   .pill{
-    border:2px solid var(--border);background:var(--surface);color:var(--text);
-    border-radius:999px;padding:9px 18px;font:inherit;font-size:16px;font-weight:900;
-    cursor:pointer;min-height:44px;
+    flex:none;border:2px solid var(--border);background:var(--surface);color:var(--text);
+    border-radius:999px;padding:7px 15px;font:inherit;font-size:15px;font-weight:900;
+    cursor:pointer;min-height:40px;white-space:nowrap;
   }
   .pill .n{font-size:13px;font-weight:800;color:var(--muted);margin-left:6px}
   .pill[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
   .pill[aria-pressed="true"] .n{color:inherit;opacity:.75}
-  section{margin-top:30px}
-  section[hidden]{display:none}
-  h2.cat{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:900;margin:0 0 16px}
-  h2.cat .dot{width:16px;height:16px;border-radius:5px;flex:none}
-  h2.cat .count{font-size:14px;font-weight:800;color:var(--muted)}
-  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-  @media (min-width:720px){.grid{grid-template-columns:repeat(3,1fr)}}
-  @media (min-width:1024px){.grid{grid-template-columns:repeat(4,1fr)}}
+  main{flex:1;min-height:0;display:flex;position:relative}
+  .grid{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:var(--gap)}
+  .row{flex:1;min-height:0;display:flex;justify-content:center;gap:var(--gap)}
   .card{
-    position:relative;background:var(--surface);border:2px solid var(--border);
-    border-radius:24px;padding:18px 16px 16px;box-shadow:var(--shadow);
-    display:flex;flex-direction:column;gap:10px;
+    container-type:size;position:relative;flex:1 1 0;min-width:0;min-height:0;
+    width:100%;height:100%;max-width:580px;max-height:460px;align-self:center;
+    background:var(--surface);border:2px solid var(--border);
+    border-radius:clamp(14px,2.2vmin,24px);padding:clamp(8px,1.35vmin,16px);box-shadow:var(--shadow);
+    display:flex;flex-direction:column;gap:clamp(4px,.85vmin,10px);overflow:hidden;
   }
-  .card[hidden]{display:none}
-  .card .open{position:absolute;inset:0;z-index:1;border-radius:24px}
-  .card .open:focus-visible{outline:4px solid var(--accent);outline-offset:2px}
+  .card .open{position:absolute;inset:0;z-index:1;border-radius:inherit}
+  .card .open:focus-visible{outline:4px solid var(--accent);outline-offset:-4px}
   .tile{
-    position:relative;height:104px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff;
+    position:relative;flex:1 1 auto;min-height:24px;border-radius:clamp(10px,1.6vmin,18px);
+    display:flex;align-items:center;justify-content:center;color:#fff;overflow:hidden;
     background:linear-gradient(135deg,var(--c1),var(--c2));
   }
-  .tile svg{width:56px;height:56px}
+  .tile svg{width:min(64px,26cqw);height:min(64px,26cqw);max-width:82%;max-height:84%;flex:none}
   .tile .badge{
-    position:absolute;top:10px;right:10px;background:rgba(255,255,255,.92);color:#14264A;
-    font-size:13px;font-weight:900;border-radius:999px;padding:3px 10px;
+    position:absolute;top:7px;right:7px;background:rgba(255,255,255,.94);color:#14264A;
+    font-size:clamp(10px,4.2cqw,13px);font-weight:900;border-radius:999px;padding:2px 8px;line-height:1.35;
   }
-  .card h3{margin:2px 0 0;font-size:19px;font-weight:900;line-height:1.35}
-  .card .desc{margin:0;font-size:14.5px;font-weight:700;color:var(--muted);line-height:1.55}
-  .card .tag{align-self:flex-start;background:var(--surface2);color:var(--text);font-size:12.5px;font-weight:900;border-radius:999px;padding:4px 11px}
+  .card h3{
+    flex:none;margin:0;font-size:clamp(12.5px,7.2cqw,21px);font-weight:900;line-height:1.28;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .card .desc{
+    flex:none;margin:0;font-size:clamp(11px,5.2cqw,15px);font-weight:700;color:var(--muted);line-height:1.42;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .meta{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+  .card .tag{
+    background:var(--surface2);color:var(--text);border-left:5px solid var(--cat);
+    font-size:clamp(10px,4.4cqw,13px);font-weight:900;border-radius:999px;padding:3px 10px;line-height:1.35;
+  }
   .backup{
-    position:relative;z-index:2;align-self:flex-start;display:inline-flex;align-items:center;min-height:36px;
-    background:var(--surface2);color:var(--text);border-radius:999px;padding:6px 14px;
-    font-size:13.5px;font-weight:900;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;
+    position:relative;z-index:2;display:inline-flex;align-items:center;min-height:28px;
+    background:var(--surface2);color:var(--text);border-radius:999px;padding:4px 11px;
+    font-size:clamp(10.5px,4.6cqw,13.5px);font-weight:900;line-height:1.3;
+    text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;
   }
-  .empty{display:none;text-align:center;padding:56px 16px;font-size:18px;font-weight:800;color:var(--muted)}
-  .empty.show{display:block}
-  footer{margin-top:44px;text-align:center}
-  footer .designer{
-    display:inline-block;padding:10px 22px;border-radius:999px;color:#fff;font-weight:900;font-size:15px;
-    background:linear-gradient(90deg,#2563EB,#7C3AED,#DB2777,#F97316);
+  .empty{
+    display:none;position:absolute;inset:0;align-items:center;justify-content:center;
+    text-align:center;padding:16px;font-size:18px;font-weight:800;color:var(--muted);
+  }
+  .empty.show{display:flex}
+  @container (max-height:158px){
+    .card .desc{display:none}
+  }
+  @container (max-width:170px){
+    .meta{flex-wrap:nowrap}
+    .card:has(.backup) .tag{display:none}
+  }
+  @container (max-height:104px){
+    .card .tag{display:none}
+    .card h3{font-size:11.5px;line-height:1.2}
+    .tile{min-height:16px}
+    .backup{min-height:22px;padding:2px 9px}
+  }
+  @media (max-width:640px){
+    .hero{padding:10px 13px;border-radius:18px}
+    .hero p{display:none}
+    .designer{padding:5px 9px}
+    .controls{gap:8px;padding:8px 0}
+    .search{flex-basis:150px;min-width:132px;padding-left:11px;padding-right:11px}
+    .pill{padding:6px 11px;font-size:14px;min-height:38px}
+  }
+  @media (max-height:500px){
+    .hero{padding-top:8px;padding-bottom:8px}
+    .hero p{display:none}
+    .controls{padding:7px 0}
+    .search input{min-height:32px}
+    .pill{min-height:36px;padding-top:5px;padding-bottom:5px}
+    .card{padding:7px;gap:3px}
   }
   @media (prefers-reduced-motion:no-preference){
-    .card{transition:transform .15s ease}
-    .card:hover{transform:translateY(-3px)}
+    .card{transition:box-shadow .15s ease,border-color .15s ease}
+    .card:hover{border-color:var(--accent)}
   }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="hero">
-    <h1>CH的數位天地</h1>
-    <p>校務、英語練習、學生學習與個人投資，16 個網站一頁開啟。</p>
+    <div class="hero-text">
+      <h1>CH的數位天地</h1>
+      <p>校務、英語練習、學生學習與個人投資，16 個網站一頁開啟。</p>
+    </div>
+    <span class="designer">設計者：CHEN FreeBSD</span>
   </header>
 
   <div class="controls">
@@ -108,10 +160,10 @@
     <div class="pills" id="pills" role="group" aria-label="分類篩選"></div>
   </div>
 
-  <main id="main"></main>
-  <p class="empty" id="empty">找不到符合的網站，換個關鍵字試試。</p>
-
-  <footer><span class="designer">設計者：CHEN FreeBSD</span></footer>
+  <main id="main">
+    <div class="grid" id="grid" aria-label="網站清單"></div>
+    <p class="empty" id="empty">找不到符合的網站，換個關鍵字試試。</p>
+  </main>
 </div>
 
 <script>
@@ -191,31 +243,27 @@ var CARDS = [
 ];
 
 var main = document.getElementById('main');
-var sections = {};
-CATS.forEach(function(cat){
-  var sec = document.createElement('section');
-  sec.dataset.cat = cat.name;
-  var cards = CARDS.filter(function(c){ return c.cat === cat.name; });
-  sec.innerHTML = '<h2 class="cat"><span class="dot" style="background:'+cat.color+'"></span>'+cat.name+
-    '<span class="count">'+cards.length+' 個網站</span></h2><div class="grid"></div>';
-  var grid = sec.querySelector('.grid');
-  cards.forEach(function(c){
-    var el = document.createElement('article');
-    el.className = 'card';
-    el.dataset.search = (c.title + ' ' + c.desc + ' ' + c.cat).toLowerCase();
-    var html = '<a class="open" href="'+c.url+'" target="_blank" rel="noreferrer" aria-label="開啟'+c.title+'"></a>'+
-      '<div class="tile" style="--c1:'+c.c1+';--c2:'+c.c2+'">'+icon(c.icon)+
-      '<span class="badge">'+c.badge+'</span></div>'+
-      '<h3>'+c.title+'</h3><p class="desc">'+c.desc+'</p>'+
-      '<span class="tag">'+c.cat+'</span>';
-    if (c.backupUrl){
-      html += '<a class="backup" href="'+c.backupUrl+'" target="_blank" rel="noreferrer">'+c.backupLabel+'</a>';
-    }
-    el.innerHTML = html;
-    grid.appendChild(el);
-  });
-  main.appendChild(sec);
-  sections[cat.name] = sec;
+var grid = document.getElementById('grid');
+var catColors = {};
+CATS.forEach(function(cat){ catColors[cat.name] = cat.color; });
+
+var cardEls = CARDS.map(function(c){
+  var el = document.createElement('article');
+  el.className = 'card';
+  el.dataset.cat = c.cat;
+  el.dataset.search = (c.title + ' ' + c.desc + ' ' + c.cat).toLowerCase();
+  el.style.setProperty('--cat', catColors[c.cat]);
+  var html = '<a class="open" href="'+c.url+'" target="_blank" rel="noreferrer" aria-label="開啟'+c.title+'"></a>'+
+    '<div class="tile" style="--c1:'+c.c1+';--c2:'+c.c2+'">'+icon(c.icon)+
+    '<span class="badge">'+c.badge+'</span></div>'+
+    '<h3>'+c.title+'</h3><p class="desc">'+c.desc+'</p>'+
+    '<div class="meta"><span class="tag">'+c.cat+'</span>';
+  if (c.backupUrl){
+    html += '<a class="backup" href="'+c.backupUrl+'" target="_blank" rel="noreferrer">'+c.backupLabel+'</a>';
+  }
+  html += '</div>';
+  el.innerHTML = html;
+  return el;
 });
 
 var activeCat = '全部';
@@ -241,30 +289,90 @@ var pillCounts = {};
 var q = document.getElementById('q');
 q.addEventListener('input', apply);
 
+var visibleCards = cardEls.slice();
+var lastLayoutKey = '';
+
+function chooseRows(count, width, height){
+  if (count <= 1) return 1;
+  var gap = Math.max(8, Math.min(16, Math.min(window.innerWidth, window.innerHeight) * 0.0125));
+  var desiredAspect = width >= height ? 1.35 : 1.12;
+  var bestRows = 1;
+  var bestScore = Infinity;
+  for (var rows = 1; rows <= count; rows++){
+    var cols = Math.ceil(count / rows);
+    var cardW = (width - gap * (cols - 1)) / cols;
+    var cardH = (height - gap * (rows - 1)) / rows;
+    if (cardW <= 0 || cardH <= 0) continue;
+    var aspect = cardW / cardH;
+    var emptySlots = rows * cols - count;
+    var score = Math.abs(Math.log(aspect / desiredAspect)) * 2 + emptySlots * 0.08;
+    if (cardW < 105) score += (105 - cardW) / 105;
+    if (cardH < 78) score += (78 - cardH) / 78;
+    if (score < bestScore){
+      bestScore = score;
+      bestRows = rows;
+    }
+  }
+  return bestRows;
+}
+
+function layoutCards(){
+  var width = main.clientWidth;
+  var height = main.clientHeight;
+  if (!width || !height) return;
+  var rows = chooseRows(visibleCards.length, width, height);
+  var key = rows + ':' + visibleCards.map(function(card){ return card.dataset.search; }).join('|');
+  if (key === lastLayoutKey) return;
+  lastLayoutKey = key;
+  grid.innerHTML = '';
+  if (!visibleCards.length) return;
+  var base = Math.floor(visibleCards.length / rows);
+  var extra = visibleCards.length % rows;
+  var index = 0;
+  for (var r = 0; r < rows; r++){
+    var rowCount = base + (r < extra ? 1 : 0);
+    var row = document.createElement('div');
+    row.className = 'row';
+    for (var i = 0; i < rowCount; i++){
+      row.appendChild(visibleCards[index++]);
+    }
+    grid.appendChild(row);
+  }
+}
+
 function apply(){
   var kw = q.value.trim().toLowerCase();
-  var anyVisible = false;
   var totalMatches = 0;
   CATS.forEach(function(cat){
-    var sec = sections[cat.name];
-    var visibleInSec = 0;
-    var matchesInSec = 0;
-    sec.querySelectorAll('.card').forEach(function(card){
-      var matches = !kw || card.dataset.search.indexOf(kw) !== -1;
-      if (matches) matchesInSec++;
-      var show = (activeCat === '全部' || activeCat === cat.name) && matches;
-      card.hidden = !show;
-      if (show) visibleInSec++;
+    var matchesInCat = 0;
+    cardEls.forEach(function(card){
+      if (card.dataset.cat === cat.name && (!kw || card.dataset.search.indexOf(kw) !== -1)){
+        matchesInCat++;
+      }
     });
-    totalMatches += matchesInSec;
-    pillCounts[cat.name].textContent = matchesInSec;
-    sec.querySelector('.count').textContent = visibleInSec + ' 個網站';
-    sec.hidden = visibleInSec === 0;
-    if (visibleInSec > 0) anyVisible = true;
+    totalMatches += matchesInCat;
+    pillCounts[cat.name].textContent = matchesInCat;
   });
   pillCounts['全部'].textContent = totalMatches;
-  document.getElementById('empty').classList.toggle('show', !anyVisible);
+  visibleCards = cardEls.filter(function(card){
+    var matches = !kw || card.dataset.search.indexOf(kw) !== -1;
+    return matches && (activeCat === '全部' || activeCat === card.dataset.cat);
+  });
+  document.getElementById('empty').classList.toggle('show', visibleCards.length === 0);
+  layoutCards();
 }
+
+var resizeFrame = 0;
+function scheduleLayout(){
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(layoutCards);
+}
+window.addEventListener('resize', scheduleLayout);
+window.addEventListener('orientationchange', scheduleLayout);
+if ('ResizeObserver' in window){
+  new ResizeObserver(scheduleLayout).observe(main);
+}
+apply();
 </script>
 </body>
 </html>
