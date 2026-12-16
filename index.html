@@ -438,7 +438,11 @@ function apply(){
 var englishView = document.getElementById('englishView');
 var englishGrid = document.getElementById('englishGrid');
 var englishBack = document.getElementById('englishBack');
-var englishOpenBtn = document.querySelector('[data-group="english"]');
+var englishOpenBtn = null;
+cardEls.forEach(function(card){
+  var btn = card.querySelector('[data-group="english"]');
+  if (btn) englishOpenBtn = btn;
+});
 var englishPushed = false;
 var lastEnglishRows = 0;
 
